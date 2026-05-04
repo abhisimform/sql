@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Insert Generator</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    textarea { width: 100%; height: 200px; margin-top: 10px; }
+    input, button { padding: 8px; margin: 5px 0; }
+    .container { max-width: 800px; margin: auto; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>SQL Insert Query Generator</h2>
+    <label>Number of Orders to Generate:</label>
+    <input type="number" id="numOrders" value="30" min="1" max="100">
+    <button onclick="generateSQL()">Generate SQL</button>
+    <h3>Generated SQL:</h3>
+    <textarea id="sqlOutput" readonly></textarea>
+</div>
+
+<script>
+function generateSQL() {
+    const numOrders = parseInt(document.getElementById('numOrders').value);
+    let orderId = 106; // starting order id
+    let detailId = 106; // starting order_detail id
+    const startDate = new Date('2026-06-15');
+    
+    const statuses = ['Pending', 'Shipped', 'Delivered'];
+    const products = [
+        {id: 1, price: 100}, {id: 2, price: 50}, {id: 3, price: 300},
+        {id: 4, price: 150}, {id: 5, price: 200}, {id: 6, price: 50},
+        {id: 7, price: 25}, {id: 8, price: 250}, {id: 9, price: 120},
+        {id: 10, price: 100}, {id: 11, price: 75}, {id: 12, price: 60},
+        {id: 13, price: 1200}, {id: 14, price: 400}, {id: 15, price: 500},
+        {id: 16, price: 600}, {id: 17, price: 1000}, {id: 18, price: 800},
+        {id: 19, price: 150}, {id: 20, price: 100}
+    ];
+
+    let orderSQL = "INSERT INTO orders (id, user_id, order_date, status, total_amount, discount_amount, final_amount, created_at, expected_delivery_date)\nVALUES\n";
+    let detailSQL = "INSERT INTO order_details (id, order_id, product_id, quantity, unit_price, total_price, created_at)\nVALUES\n";
+
+    let orderArr = [];
+    let detailArr = [];
+
+    for (let i = 0; i < numOrders; i++) {
+        const userId = (Math.floor(Math.random()*10) % 20) + 1; // users 1-20
+        const orderDate = new Date(startDate);
+        orderDate.setDate(orderDate.getDate() + i);
+        const status = statuses[Math.floor(Math.random() * statuses.length)];
+        const product = products[Math.floor(Math.random() * products.length)];
+        const quantity = Math.floor(Math.random() * 5) + 1;
+        const totalPrice = product.price * quantity;
+        const discount = Math.floor(totalPrice * 0.1); // 10% discount
+        const finalAmount = totalPrice - discount;
+
+        const formattedDate = orderDate.toISOString().split('T')[0];
+        const deliveryDate = new Date(orderDate);
+        deliveryDate.setDate(deliveryDate.getDate() + 5);
+        const formattedDelivery = deliveryDate.toISOString().split('T')[0];
+
+        orderArr.push(`(${orderId}, ${userId}, '${formattedDate}', '${status}', ${totalPrice}, ${discount}, ${finalAmount}, '${formattedDate}', '${formattedDelivery}')`);
+        detailArr.push(`(${detailId}, ${orderId}, ${product.id}, ${quantity}, ${product.price}, ${totalPrice}, '${formattedDate}')`);
+
+        orderId++;
+        detailId++;
+    }
+
+    orderSQL += orderArr.join(',\n') + ";\n\n";
+    detailSQL += detailArr.join(',\n') + ";";
+
+    document.getElementById('sqlOutput').value = orderSQL + detailSQL;
+}
+</script>
+</body>
+</html>

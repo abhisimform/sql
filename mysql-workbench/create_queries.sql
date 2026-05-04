@@ -51,3 +51,9 @@ CREATE TABLE students (
         
         ON UPDATE CASCADE
 );
+
+
+DESC ROLES;
+SHOW INDEX FROM ROLES;
+CREATE UNIQUE INDEX lvl_name_base_salary_index ON ROLES (level, name, base_salary);
+DROP INDEX lvl_name_index ON ROLES;

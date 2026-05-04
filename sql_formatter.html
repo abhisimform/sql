@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Formatter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 10px;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<h1>SQL Formatter</h1>
+<textarea id="sqlInput" placeholder="Enter your SQL query here..."></textarea><br>
+<button onclick="formatSQL()">Format SQL</button>
+
+<h2>Formatted SQL:</h2>
+<pre id="formattedSQL"></pre>
+
+<script>
+    // List of SQL keywords to be formatted (case insensitive)
+    const SQL_KEYWORDS = [
+        'SELECT', 'FROM', 'WHERE', 'JOIN', 'ON', 'GROUP BY', 'HAVING', 'ORDER BY', 
+        'LIMIT', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'CREATE', 'ALTER', 
+        'DROP', 'TABLE', 'DATABASE', 'AND', 'OR', 'IN', 'BETWEEN', 'NOT', 'IS', 'NULL', 
+        'EXISTS', 'DISTINCT', 'UNION', 'LIKE', 'ASC', 'DESC', 'INNER', 'LEFT', 'RIGHT', 'FULL', 
+        'OUTER', 'INDEX', 'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES'
+    ];
+
+    // Format SQL function
+    function formatSQL() {
+        let sql = document.getElementById('sqlInput').value;
+
+        // Remove leading/trailing whitespace
+        sql = sql.trim();
+
+        // Replace multiple spaces with a single space
+        sql = sql.replace(/\s+/g, ' ');
+
+        // Loop through all SQL keywords and format them in uppercase
+        SQL_KEYWORDS.forEach(keyword => {
+            const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+            sql = sql.replace(regex, keyword.toUpperCase());
+        });
+
+        // Add line breaks and indentation for formatting
+        sql = sql.replace(/(\bSELECT\b|\bFROM\b|\bWHERE\b|\bJOIN\b|\bGROUP BY\b|\bORDER BY\b|\bHAVING\b|\bINSERT INTO\b|\bUPDATE\b|\bDELETE\b|\bCREATE\b|\bALTER\b|\bDROP\b|\bTABLE\b|\bVALUES\b|\bSET\b|\bLIMIT\b|\bAND\b|\bOR\b|\bIN\b|\bBETWEEN\b|\bNOT\b|\bEXISTS\b|\bIS\b|\bNULL\b|\bDISTINCT\b|\bLIKE\b|\bUNION\b|\bASC\b|\bDESC\b|\bINNER\b|\bLEFT\b|\bRIGHT\b|\bFULL\b|\bOUTER\b|\bINDEX\b|\bPRIMARY KEY\b|\bFOREIGN KEY\b|\bREFERENCES\b)/g, '\n$1');
+        
+        // Indent with two spaces for each SQL clause
+        let lines = sql.split('\n');
+        let formattedSQL = '';
+        let indentLevel = 0;
+
+        lines.forEach(line => {
+            // Increase indentation after SELECT, FROM, etc.
+            if (/^(SELECT|INSERT INTO|UPDATE|DELETE|CREATE|ALTER|DROP|FROM|WHERE|JOIN|ON|GROUP BY|ORDER BY|HAVING|LIMIT|VALUES|SET)/i.test(line)) {
+                formattedSQL += ' '.repeat(indentLevel * 2) + line.trim() + '\n';
+                indentLevel++;
+            } else if (/^(AND|OR|IN|BETWEEN|NOT|IS|NULL|EXISTS)/i.test(line)) {
+                // Keep AND, OR, etc. indented at the same level as the previous clause
+                formattedSQL += ' '.repeat(indentLevel * 2) + line.trim() + '\n';
+            } else if (/^(;|$)/i.test(line)) {
+                // End line (semicolon or empty line), no indent
+                formattedSQL += line + '\n';
+                indentLevel = Math.max(0, indentLevel - 1);
+            } else {
+                // Default indentation
+                formattedSQL += ' '.repeat(indentLevel * 2) + line.trim() + '\n';
+            }
+        });
+
+        // Output the formatted SQL
+        document.getElementById('formattedSQL').textContent = formattedSQL.trim();
+    }
+</script>
+
+</body>
+</html>

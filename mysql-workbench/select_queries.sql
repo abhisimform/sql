@@ -1,1 +1,4 @@
 USE test;
+
+
+SELECT * FROM CUSTOMERS;
